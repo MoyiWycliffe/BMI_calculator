@@ -1,99 +1,163 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>BMI Calculator</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f0f4f8;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMI Calculator</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f0f4f8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
 
-    .bmi-calculator {
-      background: white;
-      padding: 30px 40px;
-      border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-      max-width: 350px;
-      width: 100%;
-      text-align: center;
-    }
+  .bmi-calculator {
+    background: white;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+  }
 
-    h2 {
-      margin-bottom: 20px;
-      color: #333;
-    }
+  h2 {
+    margin-bottom: 20px;
+    color: #333;
+  }
 
-    input {
-      width: 100%;
-      padding: 10px 15px;
-      margin: 10px 0;
-      font-size: 16px;
-      border-radius: 6px;
-      border: 1px solid #ccc;
-    }
+  label {
+    display: block;
+    text-align: left;
+    margin: 10px 0 5px;
+    font-weight: bold;
+  }
 
-    button {
-      width: 100%;
-      padding: 12px;
-      background-color: #007bff;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 18px;
-      cursor: pointer;
-      margin-top: 15px;
-      transition: background-color 0.3s ease;
-    }
+  input[type="number"] {
+    width: 100%;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    font-size: 16px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    transition: border 0.3s;
+  }
 
-    button:hover {
-      background-color: #0056b3;
-    }
+  input[type="number"]:focus {
+    border-color: #007bff;
+    outline: none;
+  }
 
-    #result {
-      margin-top: 20px;
-      font-weight: bold;
-      font-size: 18px;
-      color: #222;
-    }
-  </style>
+  select {
+    width: 100%;
+    padding: 10px 15px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  #bmi-bar {
+    width: 100%;
+    height: 20px;
+    background: #e0e0e0;
+    border-radius: 10px;
+    margin: 15px 0;
+    overflow: hidden;
+  }
+
+  #bmi-fill {
+    height: 100%;
+    width: 0;
+    background: #28a745;
+    border-radius: 10px;
+    transition: width 0.3s, background 0.3s;
+  }
+
+  #result {
+    font-weight: bold;
+    font-size: 18px;
+    color: #222;
+  }
+</style>
 </head>
 <body>
-  <div class="bmi-calculator">
-    <h2>BMI Calculator</h2>
-    <input type="number" id="weight" placeholder="Weight (kg)" min="1" step="any" />
-    <input type="number" id="height" placeholder="Height (cm)" min="30" step="any" />
-    <button onclick="calculateBMI()">Calculate BMI</button>
-    <div id="result"></div>
+
+<div class="bmi-calculator">
+  <h2>BMI Calculator</h2>
+
+  <label for="unit">Unit:</label>
+  <select id="unit">
+    <option value="metric">Metric (kg, cm)</option>
+    <option value="imperial">Imperial (lbs, in)</option>
+  </select>
+
+  <label for="weight">Weight:</label>
+  <input type="number" id="weight" placeholder="Weight" min="1" step="any" />
+
+  <label for="height">Height:</label>
+  <input type="number" id="height" placeholder="Height" min="30" step="any" />
+
+  <div id="bmi-bar">
+    <div id="bmi-fill"></div>
   </div>
 
-  <script>
-    function calculateBMI() {
-      const weight = parseFloat(document.getElementById('weight').value);
-      const heightCm = parseFloat(document.getElementById('height').value);
+  <div id="result"></div>
+</div>
 
-      if (!weight || !heightCm || weight <= 0 || heightCm <= 0) {
-        document.getElementById('result').innerText = 'Please enter valid weight and height!';
-        return;
-      }
+<script>
+  const weightInput = document.getElementById('weight');
+  const heightInput = document.getElementById('height');
+  const unitSelect = document.getElementById('unit');
+  const resultDiv = document.getElementById('result');
+  const fillDiv = document.getElementById('bmi-fill');
 
-      const heightM = heightCm / 100;
-      const bmi = weight / (heightM * heightM);
-      let category = '';
+  function calculateBMI() {
+    const weight = parseFloat(weightInput.value);
+    const height = parseFloat(heightInput.value);
+    const unit = unitSelect.value;
 
-      if (bmi < 18.5) category = 'Underweight';
-      else if (bmi < 24.9) category = 'Normal weight';
-      else if (bmi < 29.9) category = 'Overweight';
-      else category = 'Obesity';
-
-      document.getElementById('result').innerText = `Your BMI is ${bmi.toFixed(2)} (${category})`;
+    if (!weight || !height || weight <= 0 || height <= 0) {
+      resultDiv.innerText = '';
+      fillDiv.style.width = '0';
+      return;
     }
-  </script>
+
+    let bmi = 0;
+
+    if (unit === 'metric') {
+      const heightM = height / 100;
+      bmi = weight / (heightM * heightM);
+    } else {
+      // lbs/in
+      bmi = (weight / (height * height)) * 703;
+    }
+
+    let category = '';
+    let color = '';
+    let fillWidth = 0;
+
+    if (bmi < 18.5) { category = 'Underweight'; color = '#17a2b8'; fillWidth = 25; }
+    else if (bmi < 24.9) { category = 'Normal'; color = '#28a745'; fillWidth = 50; }
+    else if (bmi < 29.9) { category = 'Overweight'; color = '#ffc107'; fillWidth = 75; }
+    else { category = 'Obese'; color = '#dc3545'; fillWidth = 100; }
+
+    resultDiv.innerText = `BMI: ${bmi.toFixed(2)} (${category})`;
+    resultDiv.style.color = color;
+    fillDiv.style.width = fillWidth + '%';
+    fillDiv.style.background = color;
+  }
+
+  [weightInput, heightInput, unitSelect].forEach(el => {
+    el.addEventListener('input', calculateBMI);
+  });
+</script>
+
 </body>
 </html>
